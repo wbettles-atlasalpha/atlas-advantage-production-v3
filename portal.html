@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atlas Advantage — Client Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold: #C9A84C;
+      --gold-light: #E8C96A;
+      --bg: #080808;
+      --bg-2: #0d0d0d;
+      --bg-card: #111111;
+      --bg-hover: #161616;
+      --border: #1e1e1e;
+      --border-light: #2a2a2a;
+      --text: #F2F2F2;
+      --text-muted: #666;
+      --text-dim: #999;
+      --success: #4CAF82;
+      --warning: #E08C2A;
+      --danger: #E05252;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    /* ─── LAYOUT ─── */
+    .app { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+
+    /* ─── SIDEBAR ─── */
+    .sidebar {
+      background: var(--bg-2);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 2rem 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .sidebar-logo {
+      padding: 0 1.5rem 2rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+    }
+
+    .sidebar-logo-main {
+      font-size: 0.9rem;
+      font-weight: 900;
+      letter-spacing: 0.15em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .sidebar-logo-sub {
+      font-size: 0.55rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .nav-section {
+      padding: 0 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .nav-section-label {
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 0 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.65rem 0.75rem;
+      border-radius: 4px;
+      font-size: 0.825rem;
+      font-weight: 500;
+      color: var(--text-dim);
+      cursor: pointer;
+      transition: all 0.15s;
+      text-decoration: none;
+    }
+
+    .nav-item:hover { background: var(--bg-card); color: var(--text); }
+    .nav-item.active { background: rgba(201,168,76,0.08); color: var(--gold); }
+
+    .nav-item-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .nav-item.active .nav-item-dot { background: var(--gold); }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .client-info {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .client-avatar {
+      width: 32px;
+      height: 32px;
+      background: rgba(201,168,76,0.15);
+      border: 1px solid rgba(201,168,76,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--gold);
+      flex-shrink: 0;
+    }
+
+    .client-name {
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .client-plan {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .btn-logout {
+      width: 100%;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.6rem;
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-logout:hover { border-color: var(--border-light); color: var(--text); }
+
+    /* ─── MAIN ─── */
+    .main {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ─── TOP BAR ─── */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.5rem 2.5rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .topbar-title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .topbar-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .badge-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--success);
+    }
+
+    .badge-live::before {
+      content: '';
+      display: block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--success);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* ─── CONTENT ─── */
+    .content { padding: 2.5rem; flex: 1; }
+
+    /* ─── KPI ROW ─── */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--border);
+      margin-bottom: 2rem;
+    }
+
+    .kpi {
+      background: var(--bg-card);
+      padding: 1.75rem 2rem;
+    }
+
+    .kpi-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .kpi-value {
+      font-size: 2.25rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      margin-bottom: 0.4rem;
+    }
+
+    .kpi-value.gold { color: var(--gold); }
+    .kpi-value.green { color: var(--success); }
+
+    .kpi-change {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .kpi-change.up { color: var(--success); }
+
+    /* ─── SECTION HEADER ─── */
+    .sec-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .sec-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .sec-link {
+      font-size: 0.7rem;
+      color: var(--gold);
+      cursor: pointer;
+    }
+
+    /* ─── PIPELINE TABLE ─── */
+    .pipeline-table {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-collapse: collapse;
+      margin-bottom: 2rem;
+    }
+
+    .pipeline-table thead tr {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pipeline-table th {
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 1rem 1.25rem;
+      text-align: left;
+      background: var(--bg-2);
+    }
+
+    .pipeline-table td {
+      padding: 1.25rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+      vertical-align: middle;
+    }
+
+    .pipeline-table tr:last-child td { border-bottom: none; }
+
+    .pipeline-table tr:hover td { background: var(--bg-hover); }
+
+    .lead-name {
+      font-weight: 600;
+      margin-bottom: 0.2rem;
+    }
+
+    .lead-address {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    /* ─── STATUS PILLS ─── */
+    .pill {
+      display: inline-block;
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.75rem;
+    }
+
+    .pill-signal { background: rgba(201,168,76,0.1); color: var(--gold); }
+    .pill-outreach { background: rgba(100,130,255,0.1); color: #8896FF; }
+    .pill-meeting { background: rgba(76,175,130,0.12); color: var(--success); }
+    .pill-quoted { background: rgba(224,140,42,0.1); color: var(--warning); }
+    .pill-hot { background: rgba(76,175,130,0.12); color: var(--success); }
+    .pill-medium { background: rgba(224,140,42,0.1); color: var(--warning); }
+    .pill-low { background: rgba(102,102,102,0.1); color: var(--text-muted); }
+
+    /* ─── INTENT DOT ─── */
+    .intent {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.75rem;
+    }
+
+    .intent-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    .intent-dot.high { background: var(--success); box-shadow: 0 0 6px var(--success); }
+    .intent-dot.medium { background: var(--warning); }
+    .intent-dot.low { background: var(--text-muted); }
+
+    /* ─── BOTTOM GRID ─── */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+    }
+
+    .card-header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* ─── FUNNEL ─── */
+    .funnel { padding: 1.5rem; }
+
+    .funnel-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .funnel-row:last-child { margin-bottom: 0; }
+
+    .funnel-stage {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      width: 90px;
+      flex-shrink: 0;
+    }
+
+    .funnel-bar-bg {
+      flex: 1;
+      background: var(--border);
+      height: 3px;
+    }
+
+    .funnel-bar-fill {
+      height: 100%;
+      background: var(--gold);
+      transition: width 0.4s;
+    }
+
+    .funnel-count {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      width: 24px;
+      text-align: right;
+    }
+
+    /* ─── ACTIVITY ─── */
+    .activity-item {
+      display: flex;
+      gap: 1rem;
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .activity-item:last-child { border-bottom: none; }
+
+    .activity-line {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .activity-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+      flex-shrink: 0;
+      margin-top: 4px;
+    }
+
+    .activity-text {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      line-height: 1.5;
+    }
+
+    .activity-text strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .activity-time {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-main">Atlas Advantage</div>
+      <div class="sidebar-logo-sub">Client Portal</div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">Overview</div>
+      <a href="#" class="nav-item active">
+        <span class="nav-item-dot"></span> Pipeline
+      </a>
+      <a href="#" class="nav-item">
+        <span class="nav-item-dot"></span> Signals
+      </a>
+      <a href="#" class="nav-item">
+        <span class="nav-item-dot"></span> Activity
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">Account</div>
+      <a href="#" class="nav-item">
+        <span class="nav-item-dot"></span> Settings
+      </a>
+      <a href="#" class="nav-item">
+        <span class="nav-item-dot"></span> Reports
+      </a>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="client-info">
+        <div class="client-avatar">MB</div>
+        <div>
+          <div class="client-name">Metro Build Co.</div>
+          <div class="client-plan">Pro Plan</div>
+        </div>
+      </div>
+      <button class="btn-logout">Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div>
+        <div class="topbar-title">Lead Pipeline</div>
+        <div class="topbar-sub">Last updated: Today, 9:14 AM</div>
+      </div>
+      <div class="topbar-actions">
+        <span class="badge-live">Live Feed Active</span>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <!-- KPI ROW -->
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="kpi-label">Active Signals</div>
+          <div class="kpi-value gold">22</div>
+          <div class="kpi-change up">↑ 8 this week</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">High Intent</div>
+          <div class="kpi-value green">6</div>
+          <div class="kpi-change up">↑ 2 new today</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Outreach Sent</div>
+          <div class="kpi-value">10</div>
+          <div class="kpi-change">Awaiting responses</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Meetings Booked</div>
+          <div class="kpi-value gold">3</div>
+          <div class="kpi-change up">↑ 1 this week</div>
+        </div>
+      </div>
+
+      <!-- PIPELINE TABLE -->
+      <div class="sec-header">
+        <span class="sec-title">Active Pipeline</span>
+        <span class="sec-link">View All →</span>
+      </div>
+      <table class="pipeline-table">
+        <thead>
+          <tr>
+            <th>Venue</th>
+            <th>Signal Type</th>
+            <th>Intent</th>
+            <th>Stage</th>
+            <th>Last Activity</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <div class="lead-name">The Gertrude Project</div>
+              <div class="lead-address">34 Gertrude St, Fitzroy</div>
+            </td>
+            <td>Licence Approved</td>
+            <td><span class="intent"><span class="intent-dot high"></span> High</span></td>
+            <td><span class="pill pill-meeting">Meeting Booked</span></td>
+            <td>Today, 2h ago</td>
+          </tr>
+          <tr>
+            <td>
+              <div class="lead-name">CBD Rooftop Bar</div>
+              <div class="lead-address">55 Swanston St, Melbourne</div>
+            </td>
+            <td>Planning Approved</td>
+            <td><span class="intent"><span class="intent-dot high"></span> High</span></td>
+            <td><span class="pill pill-outreach">Outreach Sent</span></td>
+            <td>Today, 5h ago</td>
+          </tr>
+          <tr>
+            <td>
+              <div class="lead-name">Fitzroy Wine Bar</div>
+              <div class="lead-address">44 Gertrude St, Fitzroy</div>
+            </td>
+            <td>DA Lodged</td>
+            <td><span class="intent"><span class="intent-dot medium"></span> Medium</span></td>
+            <td><span class="pill pill-signal">Signal Detected</span></td>
+            <td>Yesterday</td>
+          </tr>
+          <tr>
+            <td>
+              <div class="lead-name">Richmond Taphouse</div>
+              <div class="lead-address">10 Bridge Rd, Richmond</div>
+            </td>
+            <td>DA Lodged</td>
+            <td><span class="intent"><span class="intent-dot medium"></span> Medium</span></td>
+            <td><span class="pill pill-signal">Signal Detected</span></td>
+            <td>Yesterday</td>
+          </tr>
+          <tr>
+            <td>
+              <div class="lead-name">Docklands Cafe</div>
+              <div class="lead-address">5 Harbour Esp, Docklands</div>
+            </td>
+            <td>Licence Approved</td>
+            <td><span class="intent"><span class="intent-dot high"></span> High</span></td>
+            <td><span class="pill pill-quoted">Quote Submitted</span></td>
+            <td>2 days ago</td>
+          </tr>
+          <tr>
+            <td>
+              <div class="lead-name">Collingwood Eatery</div>
+              <div class="lead-address">88 Smith St, Collingwood</div>
+            </td>
+            <td>DA Lodged</td>
+            <td><span class="intent"><span class="intent-dot low"></span> Low</span></td>
+            <td><span class="pill pill-signal">Signal Detected</span></td>
+            <td>2 days ago</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- BOTTOM GRID -->
+      <div class="bottom-grid">
+
+        <!-- FUNNEL -->
+        <div class="card">
+          <div class="card-header">Conversion Funnel</div>
+          <div class="funnel">
+            <div class="funnel-row">
+              <span class="funnel-stage">Signals</span>
+              <div class="funnel-bar-bg"><div class="funnel-bar-fill" style="width:100%"></div></div>
+              <span class="funnel-count">22</span>
+            </div>
+            <div class="funnel-row">
+              <span class="funnel-stage">Qualified</span>
+              <div class="funnel-bar-bg"><div class="funnel-bar-fill" style="width:72%"></div></div>
+              <span class="funnel-count">16</span>
+            </div>
+            <div class="funnel-row">
+              <span class="funnel-stage">Outreach</span>
+              <div class="funnel-bar-bg"><div class="funnel-bar-fill" style="width:45%"></div></div>
+              <span class="funnel-count">10</span>
+            </div>
+            <div class="funnel-row">
+              <span class="funnel-stage">Meeting</span>
+              <div class="funnel-bar-bg"><div class="funnel-bar-fill" style="width:14%"></div></div>
+              <span class="funnel-count">3</span>
+            </div>
+            <div class="funnel-row">
+              <span class="funnel-stage">Quoted</span>
+              <div class="funnel-bar-bg"><div class="funnel-bar-fill" style="width:5%"></div></div>
+              <span class="funnel-count">1</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACTIVITY -->
+        <div class="card">
+          <div class="card-header">Recent Activity</div>
+          <div class="activity-item">
+            <div class="activity-line"><div class="activity-dot"></div></div>
+            <div>
+              <div class="activity-text"><strong>The Gertrude Project</strong> — meeting booked for Mon 5 May</div>
+              <div class="activity-time">2 hours ago</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-line"><div class="activity-dot"></div></div>
+            <div>
+              <div class="activity-text">New signal: <strong>CBD Rooftop Bar</strong> planning approved</div>
+              <div class="activity-time">5 hours ago</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-line"><div class="activity-dot"></div></div>
+            <div>
+              <div class="activity-text">Outreach sent to <strong>Docklands Cafe</strong> — awaiting reply</div>
+              <div class="activity-time">1 day ago</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-line"><div class="activity-dot"></div></div>
+            <div>
+              <div class="activity-text">3 new DA signals detected in <strong>City of Yarra</strong></div>
+              <div class="activity-time">2 days ago</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
